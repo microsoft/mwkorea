@@ -92,25 +92,45 @@ const allTopicLabels = ['전체', ...issue.topicCounts.map((t) => t.label)];
           <span>{issue.shortTitle} 핵심 픽 (Editor's Picks)</span>
           <span style="color: var(--accent-cobalt); font-size: 12px;">신규 {issue.posts.length}편</span>
         </div>
-        {issue.picks.map((pick) => {
-          const b = getTopicBadge(pick);
-          return (
-            <a href={pick.url} class="hero-pick">
-              <div class="hero-pick__top">
-                <span class={`badge badge--${b.tone}`}>{b.label}</span>
-                <span>{pick.dateStr}</span>
-                <span>· {pick.readingMinutes}분</span>
-              </div>
-              <h2 class="hero-pick__title">{pick.title}</h2>
-              <p class="hero-pick__excerpt">{pick.excerpt}</p>
-            </a>
-          );
-        })}
-        {issue.picks.length === 0 && (
-          <div style="padding: 20px 0; color: var(--ink-muted); font-size: 14px;">
-            이 주차에는 커버 스토리 1편이 발행되었습니다.
-          </div>
-        )}
+        <div class="hero-picks-list">
+          {issue.picks.map((pick) => {
+            const b = getTopicBadge(pick);
+            const fallbackTone =
+              pick.isMonthlyCopilot && pick.monthlyTheme !== 'default'
+                ? ({ agent: 'cobalt', education: 'teal', adoption: 'violet', security: 'rose' }[pick.monthlyTheme] || b.tone)
+                : b.tone;
+            const shortKicker = pick.title.includes('|')
+              ? pick.title.split('|')[0].trim()
+              : pick.tags[0] || b.label;
+            return (
+              <a href={pick.url} class="hero-pick">
+                <div class="hero-pick__content">
+                  <div class="hero-pick__top">
+                    <span class={`badge badge--${b.tone}`}>{b.label}</span>
+                    <span>{pick.dateStr}</span>
+                    <span>· {pick.readingMinutes}분</span>
+                  </div>
+                  <h2 class="hero-pick__title">{pick.title}</h2>
+                  <p class="hero-pick__excerpt">{pick.excerpt}</p>
+                </div>
+                <div class="hero-pick__thumb">
+                  {pick.thumbnail ? (
+                    <img src={pick.thumbnail} alt={pick.title} decoding="async" />
+                  ) : (
+                    <div class={`hero-pick__thumb-fallback ed-card__cover-fallback--${fallbackTone}`}>
+                      <span>{shortKicker}</span>
+                    </div>
+                  )}
+                </div>
+              </a>
+            );
+          })}
+          {issue.picks.length === 0 && (
+            <div style="padding: 20px 0; color: var(--ink-muted); font-size: 14px;">
+              이 주차에는 커버 스토리 1편이 발행되었습니다.
+            </div>
+          )}
+        </div>
       </aside>
     </div>
   </div>
