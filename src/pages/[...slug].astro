@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EditorialCard from '../components/EditorialCard.astro';
+import {
+  getAllPosts,
+  getStaticPages,
+  getTopicBadge,
+  renderMarkdownHtml,
+  renderPostHtml,
+  withBase,
+  type Post,
+  type StaticPage,
+} from '../lib/content';
+
+export async function getStaticPaths() {
+  const posts = getAllPosts();
+  const staticPages = getStaticPages();
+
+  const postRoutes = posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { kind: 'post' as const, post, totalPosts: posts.length },
+  }));
+
+  const pageRoutes = staticPages.map((staticPage) => ({
+    params: { slug: staticPage.slug },
+    props: { kind: 'page' as const, staticPage, totalPosts: posts.length },
+  }));
+
+  return [...postRoutes, ...pageRoutes];
+}
+
+type Props =
+  | { kind: 'post'; post: Post; totalPosts: number }
+  | { kind: 'page'; staticPage: StaticPage; totalPosts: number };
+
+const props = Astro.props;
+const allPosts = getAllPosts();
+
+const isPost = props.kind === 'post';
+const post = isPost ? props.post : null;
+const staticPage = !isPost ? props.staticPage : null;
+
+const rendered = post
+  ? renderPostHtml(post)
+  : renderMarkdownHtml(staticPage!.rawBody, { title: staticPage!.title, pageUrl: staticPage!.url });
+
+const badge = post ? getTopicBadge(post) : null;
+const related = post
+  ? allPosts
+      .filter(
+        (p) =>
+          p.slug !== post.slug &&
+          (p.primaryCategory === post.primaryCategory || p.isMonthlyCopilot === post.isMonthlyCopilot)
+      )
+      .slice(0, 3)
+  : [];
+---
+
+{post ? (
+  <BaseLayout
+    title={`${post.title} · ModernWork Korea`}
+    description={post.excerpt}
+    ogImage={post.thumbnail}
+    canonicalPath={post.canonicalPath}
+    totalPosts={props.totalPosts}
+  >
+    <section class="article-hero">
+      <div class="container article-hero__inner">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <a href={withBase(`/weekly/${post.weekKey}/`)} class={`badge badge--${badge!.tone}`}>
+            {badge!.label}
+          </a>
+          <a href={withBase(`/weekly/${post.weekKey}/`)} class="badge badge--slate">
+            주간호 {post.weekKey}
+          </a>
+          {post.tags.slice(0, 4).map((t) => (
+            <span class="badge badge--slate">#{t}</span>
+          ))}
+        </div>
+
+        <h1 class="article-hero__title">{post.title}</h1>
+        {post.excerpt && <p class="article-hero__excerpt">{post.excerpt}</p>}
+
+        <div class="article-byline">
+          <a href={withBase(`/authors/#author-${encodeURIComponent(post.authorId)}`)} class="article-byline__author">
+            <img src={post.author.avatar} alt={post.author.name} />
+            <div>
+              <div>{post.author.name}</div>
+              <div style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">{post.author.bio}</div>
+            </div>
+          </a>
+          <span>· {post.dateStr}</span>
+          <span>· 약 {post.readingMinutes}분 읽기</span>
+        </div>
+
+        {post.headerActions.length > 0 && (
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;">
+            {post.headerActions.map((act) => (
+              <a
+                href={act.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="week-nav-btn week-nav-btn--primary"
+              >
+                {act.label} ↗
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="article-shell">
+        <article class="article-body" set:html={rendered.html} />
+
+        <aside class="article-toc" aria-label="목차">
+          <p class="article-toc__title">On This Page</p>
+          {rendered.headings.length > 0 ? (
+            <ul>
+              {rendered.headings.slice(0, 16).map((h) => (
+                <li class={`depth-${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p style="margin: 0; font-size: 13px; color: var(--ink-muted);">
+              이 아티클은 단일 섹션 구성입니다.
+            </p>
+          )}
+          <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-subtle); display: grid; gap: 8px;">
+            <a href={withBase(`/weekly/${post.weekKey}/`)} style="font-size: 13px; font-weight: 700; color: var(--accent-cobalt);">
+              ← {post.weekKey} 주간호 보기
+            </a>
+            <a href={withBase('/')} style="font-size: 13px; font-weight: 600; color: var(--ink-muted);">
+              이번 주 매거진 홈
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <section class="section section--subtle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">KEEP READING</p>
+            <h2 class="section-head__title">이어서 읽기</h2>
+          </div>
+          <a href={withBase('/archive/')} class="section-head__more">전체 아카이브 →</a>
+        </div>
+        <div class="card-grid-3">
+          {related.map((p) => (
+            <EditorialCard post={p} />
+          ))}
+        </div>
+      </div>
+    </section>
+  </BaseLayout>
+) : (
+  <BaseLayout
+    title={`${staticPage!.title} · ModernWork Korea`}
+    description={staticPage!.excerpt || staticPage!.title}
+    noindex={staticPage!.isHidden}
+    canonicalPath={`/${staticPage!.slug}/`}
+    totalPosts={props.totalPosts}
+  >
+    <section class="article-hero">
+      <div class="container article-hero__inner">
+        <h1 class="article-hero__title">{staticPage!.title}</h1>
+        {staticPage!.excerpt && <p class="article-hero__excerpt">{staticPage!.excerpt}</p>}
+      </div>
+    </section>
+    <div class="container" style="padding: 40px 24px 72px; max-width: 920px;">
+      <article class="article-body" set:html={rendered.html} />
+    </div>
+  </BaseLayout>
+)}

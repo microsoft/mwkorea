@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllPosts, getSeriesCollections } from '../lib/content';
+
+const allPosts = getAllPosts();
+const seriesList = getSeriesCollections(allPosts);
+---
+
+<BaseLayout title="연재 시리즈 · ModernWork Korea" activeNav="series" totalPosts={allPosts.length} canonicalPath="/series/">
+  <section class="article-hero">
+    <div class="container article-hero__inner">
+      <p class="eyebrow">SPECIAL SERIES &amp; CURRICULUM</p>
+      <h1 class="article-hero__title">연재 시리즈 &amp; 핸즈온 가이드</h1>
+      <p class="article-hero__excerpt">
+        Agent School, 30일 프롬프트 챌린지, 에이전트톤 등 핵심 연재 콘텐츠를 순서대로 학습할 수 있도록 정리했습니다.
+      </p>
+    </div>
+  </section>
+
+  {seriesList.map((series, idx) => (
+    <section class={`section ${idx % 2 === 1 ? 'section--subtle' : ''}`} id={series.id}>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">{series.eyebrow}</p>
+            <h2 class="section-head__title">{series.name}</h2>
+            <p class="section-head__desc">{series.description}</p>
+          </div>
+          <span class="badge badge--indigo">총 {series.posts.length}편</span>
+        </div>
+
+        <div class="card-grid-2">
+          {series.posts.map((p, i) => (
+            <a
+              href={p.url}
+              style="display: flex; gap: 16px; padding: 18px 20px; border-radius: 14px; background: #fff; border: 1px solid var(--border-subtle);"
+            >
+              <div style="font-family: var(--font-mono); font-size: 13px; font-weight: 800; color: var(--accent-cobalt); padding-top: 2px;">
+                {String(i + 1).padStart(2, '0')}
+              </div>
+              <div style="min-width: 0;">
+                <div style="font-size: 16px; font-weight: 800; color: var(--ink-primary); margin-bottom: 4px; line-height: 1.4;">
+                  {p.title}
+                </div>
+                <div style="font-size: 12.5px; color: var(--ink-muted);">
+                  {p.author.name} · {p.dateStr} · {p.readingMinutes}분 읽기
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+</BaseLayout>

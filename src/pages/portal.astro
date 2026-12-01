@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllPosts, getPortalGroups } from '../lib/content';
+
+const allPosts = getAllPosts();
+const portalGroups = getPortalGroups();
+---
+
+<BaseLayout title="MW Korea 팀 포털 · ModernWork Korea" activeNav="portal" totalPosts={allPosts.length} canonicalPath="/portal/">
+  <section class="article-hero">
+    <div class="container article-hero__inner">
+      <p class="eyebrow">MW KOREA TEAM PORTAL</p>
+      <h1 class="article-hero__title">팀원 블로그 · 채널 · 학습 사이트 포털</h1>
+      <p class="article-hero__excerpt">
+        한국마이크로소프트 Modern Work 팀이 운영하는 강의, 유튜브 브리핑, 프롬프트 놀이터, 핸즈온 랩,
+        그리고 팀원 개인 기술 블로그까지 한눈에 모아 연결하는 포털 허브입니다.
+      </p>
+    </div>
+  </section>
+
+  {portalGroups.map((group, idx) => (
+    <section class={`section ${idx % 2 === 1 ? 'section--subtle' : ''}`} id={group.id}>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">{group.eyebrow}</p>
+            <h2 class="section-head__title">{group.title}</h2>
+            <p class="section-head__desc">{group.description}</p>
+          </div>
+          <span class="badge badge--cobalt">{group.items.length}개 링크</span>
+        </div>
+
+        <div class="portal-grid">
+          {group.items.map((item) => (
+            <a
+              href={item.url}
+              target={item.internal ? undefined : '_blank'}
+              rel={item.internal ? undefined : 'noopener noreferrer'}
+              class="portal-card"
+            >
+              <div class="portal-card__head">
+                <span class="portal-card__icon" aria-hidden="true">{item.icon}</span>
+                <span class={`badge badge--${item.tone}`}>{item.badge}</span>
+              </div>
+              <h3 class="portal-card__title">{item.name}</h3>
+              <p class="portal-card__desc">{item.description}</p>
+              <div class="portal-card__foot">
+                <span>{item.owner}</span>
+                <span class="portal-card__go">{item.internal ? '열기 →' : '바로가기 ↗'}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section section--subtle" id="how-to-add">
+    <div class="container" style="max-width: 860px;">
+      <div style="padding: 28px 32px; border-radius: 20px; background: #fff; border: 1px solid var(--border-subtle);">
+        <p class="eyebrow">EASY MAINTENANCE</p>
+        <h2 style="margin: 0 0 10px; font-size: 22px; font-weight: 800;">팀원 블로그 / 사이트 링크 추가 방법</h2>
+        <p style="margin: 0 0 16px; font-size: 15px; color: var(--ink-secondary);">
+          HTML 코드를 건드릴 필요 없이 <code>_data/portal.yml</code> 파일에 아래 6줄만 추가하고 커밋하면
+          메인 화면과 포털 페이지에 즉시 카드로 등록됩니다.
+        </p>
+        <pre style="margin: 0; padding: 16px 20px; border-radius: 12px; background: #0f172a; color: #e2e8f0; font-size: 13px; overflow-x: auto;"><code>- name: 홍길동 TS의 Copilot Studio 노트
+  badge: 기술 블로그
+  tone: cobalt
+  icon: ✍️
+  owner: 홍길동 TS
+  description: 실무 에이전트 아키텍처와 Power Platform 자동화 사례를 정리합니다.
+  url: https://example.com</code></pre>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WeeklyIssueView from '../../components/WeeklyIssueView.astro';
+import { getAllPosts, getWeeklyIssues, type WeeklyIssue } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const allPosts = getAllPosts();
+  const weeklyIssues = getWeeklyIssues(allPosts);
+  return weeklyIssues.map((issue, idx) => ({
+    params: { week: issue.key },
+    props: {
+      issue,
+      nextIssue: idx > 0 ? weeklyIssues[idx - 1] : undefined,
+      prevIssue: idx < weeklyIssues.length - 1 ? weeklyIssues[idx + 1] : undefined,
+      recentIssues: weeklyIssues,
+      isLatest: idx === 0,
+      totalPosts: allPosts.length,
+    },
+  }));
+}
+
+interface Props {
+  issue: WeeklyIssue;
+  prevIssue?: WeeklyIssue;
+  nextIssue?: WeeklyIssue;
+  recentIssues: WeeklyIssue[];
+  isLatest: boolean;
+  totalPosts: number;
+}
+
+const { issue, prevIssue, nextIssue, recentIssues, isLatest, totalPosts } = Astro.props;
+---
+
+<BaseLayout
+  title={`주간 코파일럿 ${issue.title} (${issue.dateRange}) · ModernWork Korea`}
+  description={`${issue.title} 주간 코파일럿 매거진 — ${issue.headlineSummary}`}
+  ogImage={issue.cover.thumbnail}
+  canonicalPath={`/weekly/${issue.key}/`}
+  activeNav="weekly"
+  totalPosts={totalPosts}
+>
+  <WeeklyIssueView
+    issue={issue}
+    prevIssue={prevIssue}
+    nextIssue={nextIssue}
+    recentIssues={recentIssues}
+    isLatest={isLatest}
+  />
+</BaseLayout>

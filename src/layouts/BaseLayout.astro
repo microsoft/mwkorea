@@ -1,0 +1,261 @@
+---
+import '../styles/global.css';
+import { SITE_URL, withBase } from '../lib/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string | null;
+  canonicalPath?: string;
+  noindex?: boolean;
+  activeNav?: 'home' | 'weekly' | 'portal' | 'archive' | 'series' | 'authors';
+  totalPosts?: number;
+}
+
+const {
+  title = '주간 코파일럿 · ModernWork Korea',
+  description = '한국마이크로소프트 모던워크 전문가 팀이 매주 전하는 Microsoft 365 Copilot, AI 에이전트, 모던워크 웹진 & 팀 포털',
+  ogImage = null,
+  canonicalPath,
+  noindex = false,
+  activeNav = 'home',
+  totalPosts = 958,
+} = Astro.props;
+
+const searchIndexUrl = withBase('/search-index.json');
+const defaultOg = `${SITE_URL}${withBase('/assets/images/header/Microsoft365-Copilot-KeyArt-Productivity-6K-01.png')}`;
+const resolvedOg = ogImage
+  ? ogImage.startsWith('http')
+    ? ogImage
+    : `${SITE_URL}${ogImage}`
+  : defaultOg;
+const canonicalUrl = canonicalPath ? `${SITE_URL}${withBase(canonicalPath)}` : `${SITE_URL}${Astro.url.pathname}`;
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="application/atom+xml" title="ModernWork Korea Feed" href={withBase('/feed.xml')} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ModernWork Korea" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={resolvedOg} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Crect x='6' y='6' width='9' height='9' rx='2' fill='%2338bdf8'/%3E%3Crect x='17' y='6' width='9' height='9' rx='2' fill='%23818cf8'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2' fill='%2334d399'/%3E%3Crect x='17' y='17' width='9' height='9' rx='2' fill='%23f472b6'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="stylesheet"
+      as="style"
+      crossorigin
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+
+    <!-- Google Analytics (preserved from _config.yml) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-H1HV0BW3YW"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-H1HV0BW3YW');
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a href={withBase('/')} class="brand">
+          <span class="brand__mark" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          <span class="brand__text">
+            <span class="brand__title">주간 코파일럿</span>
+            <span class="brand__sub">ModernWork Korea</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="주 메뉴">
+          <a href={withBase('/')} class={activeNav === 'home' ? 'is-active' : ''}>이번 주</a>
+          <a href={withBase('/weekly/')} class={activeNav === 'weekly' ? 'is-active' : ''}>주차별 보기</a>
+          <a href={withBase('/portal/')} class={activeNav === 'portal' ? 'is-active' : ''}>팀 포털</a>
+          <a href={withBase('/archive/')} class={activeNav === 'archive' ? 'is-active' : ''}>전체 브리핑</a>
+          <a href={withBase('/series/')} class={activeNav === 'series' ? 'is-active' : ''}>시리즈</a>
+          <a href={withBase('/authors/')} class={activeNav === 'authors' ? 'is-active' : ''}>필진</a>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" class="search-trigger" id="open-search" aria-label="검색 열기">
+            <span>🔍 {totalPosts}편 검색</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" aria-label="모바일 메뉴">
+        <div class="mobile-nav__inner">
+          <a href={withBase('/')} class={activeNav === 'home' ? 'is-active' : ''}>이번 주</a>
+          <a href={withBase('/weekly/')} class={activeNav === 'weekly' ? 'is-active' : ''}>주차별 보기</a>
+          <a href={withBase('/portal/')} class={activeNav === 'portal' ? 'is-active' : ''}>팀 포털</a>
+          <a href={withBase('/archive/')} class={activeNav === 'archive' ? 'is-active' : ''}>전체 브리핑</a>
+          <a href={withBase('/series/')} class={activeNav === 'series' ? 'is-active' : ''}>시리즈</a>
+          <a href={withBase('/authors/')} class={activeNav === 'authors' ? 'is-active' : ''}>필진</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div>
+            <div style="font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 10px;">
+              ModernWork Korea · 주간 코파일럿
+            </div>
+            <p style="margin: 0; font-size: 14px; line-height: 1.7; color: #94a3b8; max-width: 440px;">
+              한국마이크로소프트 모던워크 전문가 팀이 매주 전하는 Microsoft 365 Copilot, Copilot Studio, AI 에이전트,
+              보안·거버넌스 인사이트 웹진 &amp; 팀 포털입니다.
+            </p>
+          </div>
+          <div>
+            <h4>Webzine &amp; Portal</h4>
+            <ul>
+              <li><a href={withBase('/')}>이번 주 주간 코파일럿</a></li>
+              <li><a href={withBase('/weekly/')}>주차별 과월호 아카이브</a></li>
+              <li><a href={withBase('/portal/')}>팀원 블로그 · 채널 포털</a></li>
+              <li><a href={withBase('/monthly/')}>기존 월간 코파일럿 특집</a></li>
+              <li><a href={withBase('/series/')}>연재 시리즈 (Agent School 외)</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Archive &amp; Feeds</h4>
+            <ul>
+              <li><a href={withBase('/archive/')}>전체 {totalPosts}편 아카이브</a></li>
+              <li><a href={withBase('/categories/')}>카테고리별 보기</a></li>
+              <li><a href={withBase('/tags/')}>태그별 보기</a></li>
+              <li><a href={withBase('/authors/')}>MW Korea 필진</a></li>
+              <li><a href={withBase('/feed.xml')}>RSS / Atom 피드</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__bottom">
+          <span>© ModernWork Korea · 한국마이크로소프트 모던워크 팀</span>
+          <span>Powered by Astro · GitHub Pages</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Instant Search Modal -->
+    <div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="기사 검색">
+      <div class="search-modal__box">
+        <div class="search-modal__input-row">
+          <span aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="search-input"
+            class="search-modal__input"
+            placeholder="제목, 요약, 태그, 필진으로 검색 (예: Ignite, Purview, FinOps, 최정우)"
+            autocomplete="off"
+          />
+          <button type="button" class="search-modal__close" id="close-search">ESC</button>
+        </div>
+        <div class="search-modal__results" id="search-results">
+          <div style="padding: 20px; color: #64748b; font-size: 14px;">
+            검색어를 입력하면 전체 {totalPosts}편을 실시간으로 찾아드립니다.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script is:inline define:vars={{ searchIndexUrl }}>
+      (function () {
+        const modal = document.getElementById('search-modal');
+        const openBtn = document.getElementById('open-search');
+        const closeBtn = document.getElementById('close-search');
+        const input = document.getElementById('search-input');
+        const resultsEl = document.getElementById('search-results');
+        let indexCache = null;
+
+        async function loadIndex() {
+          if (indexCache) return indexCache;
+          const res = await fetch(searchIndexUrl);
+          indexCache = await res.json();
+          return indexCache;
+        }
+
+        function openModal() {
+          modal.classList.add('is-open');
+          setTimeout(() => input.focus(), 20);
+          loadIndex();
+        }
+
+        function closeModal() {
+          modal.classList.remove('is-open');
+        }
+
+        openBtn?.addEventListener('click', openModal);
+        closeBtn?.addEventListener('click', closeModal);
+        modal?.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            openModal();
+          } else if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+            closeModal();
+          }
+        });
+
+        input?.addEventListener('input', async () => {
+          const q = input.value.trim().toLowerCase();
+          if (!q) {
+            resultsEl.innerHTML =
+              '<div style="padding: 20px; color: #64748b; font-size: 14px;">검색어를 입력하면 전체 기사를 실시간으로 찾아드립니다.</div>';
+            return;
+          }
+          const items = await loadIndex();
+          const terms = q.split(/\s+/).filter(Boolean);
+          const matched = items
+            .filter((it) => {
+              const hay = `${it.t} ${it.e} ${it.c} ${it.a} ${it.g}`.toLowerCase();
+              return terms.every((t) => hay.includes(t));
+            })
+            .slice(0, 20);
+
+          if (matched.length === 0) {
+            resultsEl.innerHTML = `<div style="padding: 20px; color: #64748b; font-size: 14px;">"${q}"에 대한 검색 결과가 없습니다.</div>`;
+            return;
+          }
+
+          resultsEl.innerHTML = matched
+            .map(
+              (m) => `
+              <a class="search-result-item" href="${m.u}">
+                <div class="search-result-item__title">${m.t}</div>
+                <div class="search-result-item__meta">${m.c} · ${m.a} · ${m.d}</div>
+              </a>`
+            )
+            .join('');
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,139 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllPosts, getTopicBadge } from '../lib/content';
+
+const allPosts = getAllPosts();
+const years = Array.from(new Set(allPosts.map((p) => String(p.date.getFullYear())))).sort((a, b) => b.localeCompare(a));
+const topics = ['전체', '월간 코파일럿', 'Agent & Studio', 'M365 Apps', 'SharePoint', 'Teams', '보안 · 거버넌스'];
+
+const compactPosts = allPosts.map((p) => {
+  const b = getTopicBadge(p);
+  return {
+    url: p.url,
+    title: p.title,
+    excerpt: p.excerpt.slice(0, 120),
+    date: p.dateStr,
+    year: String(p.date.getFullYear()),
+    author: p.author.name,
+    topic: b.label,
+    tone: b.tone,
+    readingMinutes: p.readingMinutes,
+  };
+});
+---
+
+<BaseLayout title="전체 브리핑 아카이브 · ModernWork Korea" activeNav="archive" totalPosts={allPosts.length} canonicalPath="/archive/">
+  <section class="article-hero">
+    <div class="container article-hero__inner">
+      <p class="eyebrow">COMPLETE ARCHIVE · {allPosts.length} ARTICLES</p>
+      <h1 class="article-hero__title">Copilot &amp; Modern Work 전체 브리핑</h1>
+      <p class="article-hero__excerpt">
+        블로그의 전체 {allPosts.length}편 아티클을 키워드·토픽·연도별로 즉시 필터링해 탐색할 수 있습니다.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 18px;">
+        <input
+          type="search"
+          id="archive-q"
+          placeholder="아카이브 내 실시간 검색 (제목, 요약, 필진...)"
+          style="flex: 1; min-width: 260px; height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--border-strong); font-size: 15px; font-family: inherit;"
+        />
+        <select
+          id="archive-year"
+          style="height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border-strong); font-size: 14px; font-family: inherit; background: #fff;"
+        >
+          <option value="전체">전체 연도</option>
+          {years.map((y) => (
+            <option value={y}>{y}년</option>
+          ))}
+        </select>
+        <span id="archive-count" style="font-size: 14px; font-weight: 700; color: var(--accent-cobalt);">
+          {allPosts.length}편 표시 중
+        </span>
+      </div>
+
+      <div class="topic-chips" id="archive-topics">
+        {topics.map((t, i) => (
+          <button type="button" class={`topic-chip ${i === 0 ? 'is-active' : ''}`} data-arch-topic={t}>
+            {t}
+          </button>
+        ))}
+      </div>
+
+      <div id="archive-list" style="display: grid; gap: 12px;"></div>
+      <div style="text-align: center; margin-top: 28px;">
+        <button
+          type="button"
+          id="archive-more"
+          style="padding: 12px 28px; border-radius: 999px; border: 1px solid var(--ink-primary); background: var(--ink-primary); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;"
+        >
+          더 보기
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ compactPosts }}>
+    let activeTopic = '전체';
+    let shown = 30;
+    const qInput = document.getElementById('archive-q');
+    const yearSel = document.getElementById('archive-year');
+    const listEl = document.getElementById('archive-list');
+    const countEl = document.getElementById('archive-count');
+    const moreBtn = document.getElementById('archive-more');
+
+    function getFiltered() {
+      const q = (qInput.value || '').trim().toLowerCase();
+      const y = yearSel.value;
+      return compactPosts.filter((p) => {
+        if (y !== '전체' && p.year !== y) return false;
+        if (activeTopic !== '전체' && p.topic !== activeTopic) return false;
+        if (q) {
+          const hay = `${p.title} ${p.excerpt} ${p.author} ${p.topic}`.toLowerCase();
+          if (!q.split(/\s+/).every((t) => hay.includes(t))) return false;
+        }
+        return true;
+      });
+    }
+
+    function render() {
+      const items = getFiltered();
+      countEl.textContent = `총 ${items.length}편 검색됨`;
+      const slice = items.slice(0, shown);
+      listEl.innerHTML = slice
+        .map(
+          (p) => `
+        <a href="${p.url}" style="display: block; padding: 18px 22px; border-radius: 14px; border: 1px solid var(--border-subtle); background: #fff; transition: border-color 0.15s;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-size: 12.5px; color: var(--ink-muted);">
+            <span class="badge badge--${p.tone}">${p.topic}</span>
+            <span>${p.date}</span>
+            <span>· ${p.author}</span>
+            <span>· ${p.readingMinutes}분 읽기</span>
+          </div>
+          <div style="font-size: 17.5px; font-weight: 800; color: var(--ink-primary); margin-bottom: 5px;">${p.title}</div>
+          <div style="font-size: 14px; color: var(--ink-muted); line-height: 1.55;">${p.excerpt}</div>
+        </a>`
+        )
+        .join('');
+      moreBtn.style.display = shown < items.length ? 'inline-block' : 'none';
+    }
+
+    document.querySelectorAll('[data-arch-topic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTopic = btn.getAttribute('data-arch-topic');
+        shown = 30;
+        document.querySelectorAll('[data-arch-topic]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        render();
+      });
+    });
+
+    qInput.addEventListener('input', () => { shown = 30; render(); });
+    yearSel.addEventListener('change', () => { shown = 30; render(); });
+    moreBtn.addEventListener('click', () => { shown += 30; render(); });
+    render();
+  </script>
+</BaseLayout>

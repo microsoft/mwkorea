@@ -1,0 +1,79 @@
+# MW Korea Portal — 팀원 블로그·사이트·채널 링크를 이 파일 하나에서 관리합니다.
+# 새 링크를 추가하면 메인 화면과 /portal/ 페이지에 자동으로 카드로 표시됩니다.
+
+groups:
+  - id: official-channels
+    eyebrow: LEARNING & VIDEO
+    title: 공식 강의 · 영상 채널
+    description: 기존 월간 코파일럿 랜딩에서 안내하던 학습·영상 채널을 블로그 포털로 통합했습니다.
+    items:
+      - name: Copilot 클래스 (인프런)
+        badge: 무료 강의
+        tone: cobalt
+        icon: 🎓
+        owner: Microsoft Korea
+        description: Microsoft 365 Copilot을 처음부터 차근차근 따라 배우는 공식 무료 온라인 강의.
+        url: https://www.inflearn.com/users/1622158/@microsoftkr
+      - name: 코파일럿 업데이트 브리핑 (YouTube)
+        badge: 영상 브리핑
+        tone: rose
+        icon: 📺
+        owner: 매일매일 코파일럿
+        description: 바쁜 직장인을 위해 최신 Microsoft 365 Copilot 업데이트와 핵심 소식을 영상으로 정리.
+        url: https://www.youtube.com/playlist?list=PLevVDWGokx3Y
+
+  - id: team-sites
+    eyebrow: TEAM SITES & LABS
+    title: 팀원 운영 사이트 · 핸즈온 랩
+    description: MW Korea 팀원들이 직접 운영·제작하는 실습 허브, 에이전트 랩, 프롬프트 놀이터입니다.
+    items:
+      - name: 코파일럿 놀이터
+        badge: 프롬프트 · 팁
+        tone: indigo
+        icon: 🛝
+        owner: 최정우 TS
+        description: 실무에 바로 써먹는 Microsoft 365 Copilot 프롬프트와 활용 아이디어 모음.
+        url: https://aka.ms/copilotkr
+      - name: 문과생을 위한 코파일럿 에이전트
+        badge: 핸즈온 랩
+        tone: teal
+        icon: 🤖
+        owner: 최정우 TS
+        description: 비개발자도 쉽게 따라 하며 Copilot Studio 에이전트를 만드는 단계별 실습 사이트.
+        url: https://aka.ms/easycopilotlab/
+      - name: Agent School 커리큘럼 (블로그 내)
+        badge: 연재 20편
+        tone: violet
+        icon: 🏫
+        owner: MW Korea 팀
+        description: Copilot 기초부터 선언적 에이전트·자동화 에이전트 구축까지 20편 완주 코스.
+        url: /series/#agentschool
+        internal: true
+
+  - id: external-resources
+    eyebrow: GLOBAL & TEAM BLOGS
+    title: 글로벌 리소스 · 팀원 블로그
+    description: 팀원 개인 기술 블로그, GitHub, 뉴스레터 등을 _data/portal.yml에 추가하면 자동 카드화됩니다.
+    items:
+      - name: Microsoft WorkLab (글로벌)
+        badge: 글로벌 리서치
+        tone: slate
+        icon: 🌐
+        owner: Microsoft
+        description: AI@Work 트렌드와 Work Trend Index 글로벌 리포트를 발행하는 Microsoft 공식 웹진.
+        url: https://www.microsoft.com/en-us/worklab/home
+      - name: Microsoft 365 Copilot 공식 블로그
+        badge: 공식 릴리즈
+        tone: cobalt
+        icon: 📢
+        owner: Microsoft Tech Community
+        description: 글로벌 제품 팀의 Copilot 신규 기능 발표 및 월간 What's New 원문 채널.
+        url: https://techcommunity.microsoft.com/category/microsoft365copilot/blog/microsoft365copilotblog
+      - name: 팀원 블로그 · 사이트 추가하기
+        badge: 포털 가이드
+        tone: emerald
+        icon: ✍️
+        owner: MW Korea 팀원
+        description: _data/portal.yml에 팀원별 기술 블로그·노션·유튜브 주소를 등록하면 포털에 즉시 반영됩니다.
+        url: /portal/#how-to-add
+        internal: true

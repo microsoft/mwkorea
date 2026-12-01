@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllPosts, type Post } from '../lib/content';
+
+const allPosts = getAllPosts();
+const catMap = new Map<string, Post[]>();
+for (const p of allPosts) {
+  const cats = p.categories.length > 0 ? p.categories : ['Uncategorized'];
+  for (const c of cats) {
+    if (!catMap.has(c)) catMap.set(c, []);
+    catMap.get(c)!.push(p);
+  }
+}
+const categories = Array.from(catMap.entries()).sort((a, b) => b[1].length - a[1].length);
+---
+
+<BaseLayout title="카테고리별 보기 · ModernWork Korea" activeNav="archive" totalPosts={allPosts.length} canonicalPath="/categories/">
+  <section class="article-hero">
+    <div class="container article-hero__inner">
+      <p class="eyebrow">CATEGORIES · {categories.length}</p>
+      <h1 class="article-hero__title">카테고리별 아카이브</h1>
+      <div class="topic-chips" style="margin-top: 20px; margin-bottom: 0;">
+        {categories.map(([name, list]) => (
+          <a href={`#cat-${encodeURIComponent(name)}`} class="topic-chip">
+            {name} ({list.length})
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 40px;">
+      {categories.map(([name, list]) => (
+        <div id={`cat-${encodeURIComponent(name)}`} style="scroll-margin-top: 96px;">
+          <div class="section-head" style="margin-bottom: 18px;">
+            <h2 class="section-head__title" style="font-size: 24px;">{name}</h2>
+            <span class="badge badge--cobalt">{list.length}편</span>
+          </div>
+          <div class="briefing-stream" style="background: #fff;">
+            {list.slice(0, 30).map((p) => (
+              <a href={p.url} class="briefing-row">
+                <div class="briefing-row__meta">
+                  <span>{p.dateStr}</span>
+                  <span>· {p.author.name}</span>
+                </div>
+                <h3 class="briefing-row__title">{p.title}</h3>
+              </a>
+            ))}
+          </div>
+          {list.length > 30 && (
+            <p style="margin-top: 10px; font-size: 13.5px; color: var(--ink-muted);">
+              상위 30편을 표시합니다. 나머지 {list.length - 30}편은 전체 브리핑 검색(Ctrl+K)에서 바로 찾을 수 있습니다.
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

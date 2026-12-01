@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllPosts, type Post } from '../lib/content';
+
+const allPosts = getAllPosts();
+const tagMap = new Map<string, Post[]>();
+for (const p of allPosts) {
+  for (const t of p.tags) {
+    if (!tagMap.has(t)) tagMap.set(t, []);
+    tagMap.get(t)!.push(p);
+  }
+}
+const tags = Array.from(tagMap.entries())
+  .sort((a, b) => b[1].length - a[1].length)
+  .slice(0, 80);
+---
+
+<BaseLayout title="태그별 보기 · ModernWork Korea" activeNav="archive" totalPosts={allPosts.length} canonicalPath="/tags/">
+  <section class="article-hero">
+    <div class="container article-hero__inner">
+      <p class="eyebrow">TOP TAGS</p>
+      <h1 class="article-hero__title">주요 태그별 아카이브</h1>
+      <p class="article-hero__excerpt">
+        가장 많이 다뤄진 상위 80개 태그입니다. 그 외 키워드는 상단 통합 검색(Ctrl+K)으로 즉시 찾을 수 있습니다.
+      </p>
+      <div class="topic-chips" style="margin-top: 20px; margin-bottom: 0;">
+        {tags.map(([name, list]) => (
+          <a href={`#tag-${encodeURIComponent(name)}`} class="topic-chip">
+            #{name} ({list.length})
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 36px;">
+      {tags.slice(0, 35).map(([name, list]) => (
+        <div id={`tag-${encodeURIComponent(name)}`} style="scroll-margin-top: 96px;">
+          <div class="section-head" style="margin-bottom: 16px;">
+            <h2 class="section-head__title" style="font-size: 22px;">#{name}</h2>
+            <span class="badge badge--slate">{list.length}편</span>
+          </div>
+          <div class="briefing-stream" style="background: #fff;">
+            {list.slice(0, 12).map((p) => (
+              <a href={p.url} class="briefing-row">
+                <div class="briefing-row__meta">
+                  <span>{p.dateStr}</span>
+                  <span>· {p.author.name}</span>
+                </div>
+                <h3 class="briefing-row__title">{p.title}</h3>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

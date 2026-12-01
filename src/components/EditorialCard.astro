@@ -1,0 +1,48 @@
+---
+import { getTopicBadge, type Post } from '../lib/content';
+
+interface Props {
+  post: Post;
+  showExcerpt?: boolean;
+}
+
+const { post, showExcerpt = true } = Astro.props;
+const badge = getTopicBadge(post);
+
+const fallbackTone =
+  post.isMonthlyCopilot && post.monthlyTheme !== 'default'
+    ? ({ agent: 'cobalt', education: 'teal', adoption: 'violet', security: 'rose' }[post.monthlyTheme] || badge.tone)
+    : badge.tone;
+
+const kickerTitle = post.title.includes('|')
+  ? post.title.split('|')[0].trim()
+  : post.tags[0] || badge.label;
+---
+
+<a href={post.url} class="ed-card">
+  {post.thumbnail ? (
+    <div class="ed-card__thumb">
+      <img src={post.thumbnail} alt={post.title} decoding="async" />
+    </div>
+  ) : (
+    <div class={`ed-card__cover-fallback ed-card__cover-fallback--${fallbackTone}`}>
+      <div class="ed-card__cover-kicker">{badge.label} · {post.dateStr}</div>
+      <div class="ed-card__cover-headline">{kickerTitle}</div>
+      <div class="ed-card__cover-tags">
+        {post.tags.slice(0, 3).map((t) => <span>#{t}</span>)}
+      </div>
+    </div>
+  )}
+
+  <div class="ed-card__body">
+    <div>
+      <span class={`badge badge--${fallbackTone}`}>{badge.label}</span>
+    </div>
+    <h3 class="ed-card__title">{post.title}</h3>
+    {showExcerpt && <p class="ed-card__excerpt">{post.excerpt}</p>}
+    <div class="ed-card__meta">
+      <span>{post.author.name}</span>
+      <span>{post.dateStr} · {post.readingMinutes}분 읽기</span>
+    </div>
+  </div>
+</a>

@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WeeklyIssueView from '../components/WeeklyIssueView.astro';
+import {
+  getAllPosts,
+  getAuthorDirectory,
+  getPortalGroups,
+  getSeriesCollections,
+  getWeeklyIssues,
+  withBase,
+} from '../lib/content';
+
+const allPosts = getAllPosts();
+const weeklyIssues = getWeeklyIssues(allPosts);
+const portalGroups = getPortalGroups();
+const seriesList = getSeriesCollections(allPosts);
+const authors = getAuthorDirectory(allPosts).filter((a) => (a.postCount || 0) > 0).slice(0, 8);
+
+const currentWeek = weeklyIssues[0];
+const prevWeek = weeklyIssues[1];
+const pastWeeks = weeklyIssues.slice(1, 9);
+const featuredPortalItems = portalGroups.flatMap((g) => g.items).slice(0, 6);
+---
+
+<BaseLayout activeNav="home" totalPosts={allPosts.length} canonicalPath="/">
+  <WeeklyIssueView
+    issue={currentWeek}
+    prevIssue={prevWeek}
+    recentIssues={weeklyIssues}
+    isLatest={true}
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">PREVIOUS EDITIONS · {weeklyIssues.length} WEEKS</p>
+          <h2 class="section-head__title">지난 주 주간 코파일럿</h2>
+          <p class="section-head__desc">
+            놓친 주차의 업데이트를 호별로 바로 펼쳐보세요. 매주 글이 등록되면 자동으로 새 호가 편성됩니다.
+          </p>
+        </div>
+        <a href={withBase('/weekly/')} class="section-head__more">주차별 전체 보기 ({weeklyIssues.length}주) →</a>
+      </div>
+
+      <div class="week-shelf">
+        {pastWeeks.map((w) => (
+          <a href={w.url} class="week-card">
+            <div class="week-card__top">
+              <span class="week-card__vol">{w.key}</span>
+              <span class="week-card__count">{w.posts.length}편</span>
+            </div>
+            <h3 class="week-card__title">{w.title}</h3>
+            <p class="week-card__range">{w.dateRange}</p>
+            <ul class="week-card__headlines">
+              <li>{w.cover.title}</li>
+              {w.picks.slice(0, 2).map((p) => (
+                <li>{p.title}</li>
+              ))}
+            </ul>
+            <div class="week-card__foot">이 주 매거진 보기 →</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">MW KOREA ECOSYSTEM PORTAL</p>
+          <h2 class="section-head__title">팀원 블로그 · 채널 · 학습 포털</h2>
+          <p class="section-head__desc">
+            인프런 무료 강의, 유튜브 업데이트 브리핑부터 팀원들이 운영하는 사이트·블로그까지 한곳에서 연결합니다.
+          </p>
+        </div>
+        <a href={withBase('/portal/')} class="section-head__more">포털 전체 보기 →</a>
+      </div>
+
+      <div class="portal-grid">
+        {featuredPortalItems.map((item) => (
+          <a
+            href={item.url}
+            target={item.internal ? undefined : '_blank'}
+            rel={item.internal ? undefined : 'noopener noreferrer'}
+            class="portal-card"
+          >
+            <div class="portal-card__head">
+              <span class="portal-card__icon" aria-hidden="true">{item.icon}</span>
+              <span class={`badge badge--${item.tone}`}>{item.badge}</span>
+            </div>
+            <h3 class="portal-card__title">{item.name}</h3>
+            <p class="portal-card__desc">{item.description}</p>
+            <div class="portal-card__foot">
+              <span>{item.owner}</span>
+              <span class="portal-card__go">{item.internal ? '열기 →' : '바로가기 ↗'}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" style="color: #38bdf8;">SPECIAL SERIES &amp; ARCHIVES</p>
+          <h2 class="section-head__title">연재 시리즈 &amp; 기획 특집</h2>
+          <p class="section-head__desc">
+            주간 브리핑과 별개로 꾸준히 찾는 커리큘럼·프롬프트·기존 월간 특집 아카이브입니다.
+          </p>
+        </div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+          <a href={withBase('/monthly/')} class="section-head__more">기존 월간 코파일럿 →</a>
+          <a href={withBase('/series/')} class="section-head__more">시리즈 전체 →</a>
+        </div>
+      </div>
+
+      <div class="series-grid">
+        {seriesList.map((s) => (
+          <a href={withBase(`/series/#${s.id}`)} class="series-card">
+            <span class="series-card__bar" style={`background: ${s.accent};`}></span>
+            <span class="series-card__eyebrow">{s.eyebrow}</span>
+            <h3 class="series-card__title">{s.name}</h3>
+            <p class="series-card__desc">{s.description}</p>
+            <div class="series-card__foot">
+              <span>총 {s.posts.length}편</span>
+              <span>살펴보기 →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">MW KOREA EXPERTS</p>
+          <h2 class="section-head__title">함께 만드는 모던워크 전문가 필진</h2>
+          <p class="section-head__desc">
+            한국마이크로소프트 Technical Specialist, CSA, CSAM이 현장의 실전 경험을 직접 기록합니다.
+          </p>
+        </div>
+        <a href={withBase('/authors/')} class="section-head__more">전체 필진 보기 →</a>
+      </div>
+
+      <div class="author-grid">
+        {authors.map((a) => (
+          <a href={withBase(`/authors/#author-${encodeURIComponent(a.id)}`)} class="author-card">
+            <img src={a.avatar} alt={a.name} class="author-card__avatar" decoding="async" />
+            <div style="min-width: 0;">
+              <div class="author-card__name">{a.name}</div>
+              <div class="author-card__bio">{a.bio}</div>
+              <div class="author-card__count">아티클 {a.postCount}편</div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,194 @@
+---
+import EditorialCard from './EditorialCard.astro';
+import { getTopicBadge, withBase, type WeeklyIssue } from '../lib/content';
+
+interface Props {
+  issue: WeeklyIssue;
+  prevIssue?: WeeklyIssue;
+  nextIssue?: WeeklyIssue;
+  recentIssues: WeeklyIssue[];
+  isLatest?: boolean;
+}
+
+const { issue, prevIssue, nextIssue, recentIssues, isLatest = false } = Astro.props;
+const coverBadge = getTopicBadge(issue.cover);
+
+const visualCards = issue.briefings.filter((p) => p.hasRealImage).slice(0, 3);
+const visualSlugs = new Set(visualCards.map((p) => p.slug));
+const streamPosts = issue.briefings.filter((p) => !visualSlugs.has(p.slug));
+const allTopicLabels = ['전체', ...issue.topicCounts.map((t) => t.label)];
+---
+
+<section class="weekly-bar" aria-label="주차 네비게이션">
+  <div class="container weekly-bar__inner">
+    <div class="weekly-bar__id">
+      <span class="weekly-bar__pill">
+        <span class="weekly-bar__pill-dot"></span>
+        {isLatest ? 'THIS WEEK · 최신호' : `WEEKLY ISSUE · ${issue.key}`}
+      </span>
+      <span class="weekly-bar__title">주간 코파일럿 · {issue.title}</span>
+      <span class="weekly-bar__range">({issue.dateRange}) · 총 {issue.posts.length}편</span>
+    </div>
+
+    <div class="weekly-bar__controls">
+      {prevIssue && (
+        <a href={prevIssue.url} class="week-nav-btn">
+          ← 이전 주 ({prevIssue.shortTitle})
+        </a>
+      )}
+      {nextIssue && (
+        <a href={nextIssue.url} class="week-nav-btn week-nav-btn--primary">
+          다음 주 ({nextIssue.shortTitle}) →
+        </a>
+      )}
+      <select
+        class="week-select"
+        aria-label="다른 주차 바로 이동"
+        onchange="if (this.value) window.location.href = this.value"
+      >
+        <option value="">주차 바로 이동…</option>
+        {recentIssues.slice(0, 24).map((w) => (
+          <option value={w.url} selected={w.key === issue.key}>
+            {w.title} ({w.dateRange}) · {w.posts.length}편
+          </option>
+        ))}
+      </select>
+      <a href={withBase('/weekly/')} class="week-nav-btn">전체 주차</a>
+    </div>
+  </div>
+</section>
+
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-grid">
+      <a href={issue.cover.url} class="hero-lead">
+        <div class="hero-lead__media">
+          {issue.cover.thumbnail ? (
+            <img src={issue.cover.thumbnail} alt={issue.cover.title} />
+          ) : (
+            <img
+              src={withBase('/assets/images/header/Microsoft365-Copilot-KeyArt-Productivity-6K-01.png')}
+              alt={issue.cover.title}
+            />
+          )}
+          <span class="hero-lead__issue">COVER STORY · {issue.shortTitle}</span>
+        </div>
+        <div class="hero-lead__body">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class={`badge badge--${coverBadge.tone}`}>{coverBadge.label}</span>
+            <span class="badge badge--slate">{issue.key}</span>
+          </div>
+          <h1 class="hero-lead__title">{issue.cover.title}</h1>
+          <p class="hero-lead__excerpt">{issue.cover.excerpt}</p>
+          <div class="hero-lead__meta">
+            <span>{issue.cover.author.name} · {issue.cover.dateStr} · {issue.cover.readingMinutes}분 읽기</span>
+            <span style="color: var(--accent-cobalt); font-weight: 700;">커버 스토리 읽기 →</span>
+          </div>
+        </div>
+      </a>
+
+      <aside class="hero-side" aria-label="이번 주 핵심 픽">
+        <div class="hero-side__label">
+          <span>{issue.shortTitle} 핵심 픽 (Editor's Picks)</span>
+          <span style="color: var(--accent-cobalt); font-size: 12px;">신규 {issue.posts.length}편</span>
+        </div>
+        {issue.picks.map((pick) => {
+          const b = getTopicBadge(pick);
+          return (
+            <a href={pick.url} class="hero-pick">
+              <div class="hero-pick__top">
+                <span class={`badge badge--${b.tone}`}>{b.label}</span>
+                <span>{pick.dateStr}</span>
+                <span>· {pick.readingMinutes}분</span>
+              </div>
+              <h2 class="hero-pick__title">{pick.title}</h2>
+              <p class="hero-pick__excerpt">{pick.excerpt}</p>
+            </a>
+          );
+        })}
+        {issue.picks.length === 0 && (
+          <div style="padding: 20px 0; color: var(--ink-muted); font-size: 14px;">
+            이 주차에는 커버 스토리 1편이 발행되었습니다.
+          </div>
+        )}
+      </aside>
+    </div>
+  </div>
+</section>
+
+{issue.briefings.length > 0 && (
+  <section class="section section--subtle" id="weekly-briefings">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">WEEKLY UPDATE BRIEFING · {issue.dateRange}</p>
+          <h2 class="section-head__title">{issue.shortTitle} 신규 · 업데이트 소식 ({issue.briefings.length}편)</h2>
+          <p class="section-head__desc">
+            커버와 핵심 픽 외에 이번 주 새로 등록·업데이트된 모든 글을 토픽별로 정리했습니다.
+          </p>
+        </div>
+        <a href={withBase('/archive/')} class="section-head__more">전체 아카이브 보기 →</a>
+      </div>
+
+      <div class="topic-chips" aria-label="주차 토픽 필터">
+        {allTopicLabels.map((topic, idx) => (
+          <button
+            type="button"
+            class={`topic-chip ${idx === 0 ? 'is-active' : ''}`}
+            data-week-topic={topic}
+          >
+            {topic}
+          </button>
+        ))}
+      </div>
+
+      {visualCards.length > 0 && (
+        <div class="card-grid-3" style="margin-bottom: 28px;" data-week-cards>
+          {visualCards.map((p) => {
+            const b = getTopicBadge(p);
+            return (
+              <div data-item-topic={b.label} style="display: flex;">
+                <EditorialCard post={p} />
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {streamPosts.length > 0 && (
+        <div class="briefing-stream" style="background: #fff;">
+          {streamPosts.map((p) => {
+            const b = getTopicBadge(p);
+            return (
+              <a href={p.url} class="briefing-row" data-item-topic={b.label}>
+                <div class="briefing-row__meta">
+                  <span class={`badge badge--${b.tone}`}>{b.label}</span>
+                  <span>{p.dateStr}</span>
+                  <span>· {p.author.name}</span>
+                  <span>· {p.readingMinutes}분 읽기</span>
+                </div>
+                <h3 class="briefing-row__title">{p.title}</h3>
+                <p style="margin: 5px 0 0; font-size: 13.5px; color: var(--ink-muted); line-height: 1.55;">
+                  {p.excerpt.slice(0, 125)}
+                </p>
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<script is:inline>
+  document.querySelectorAll('[data-week-topic]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const topic = btn.getAttribute('data-week-topic');
+      document.querySelectorAll('[data-week-topic]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      document.querySelectorAll('#weekly-briefings [data-item-topic]').forEach((el) => {
+        const t = el.getAttribute('data-item-topic');
+        el.style.display = topic === '전체' || t === topic ? '' : 'none';
+      });
+    });
+  });
+</script>

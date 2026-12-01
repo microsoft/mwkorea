@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EditorialCard from '../components/EditorialCard.astro';
+import { getAllPosts, getMonthlyIssues } from '../lib/content';
+
+const allPosts = getAllPosts();
+const issues = getMonthlyIssues(allPosts);
+---
+
+<BaseLayout title="기존 월간 코파일럿 · ModernWork Korea" activeNav="weekly" totalPosts={allPosts.length} canonicalPath="/monthly/">
+  <section class="article-hero">
+    <div class="container article-hero__inner">
+      <p class="eyebrow">MONTHLY COPILOT ARCHIVE</p>
+      <h1 class="article-hero__title">기존 월간 코파일럿 특집 아카이브</h1>
+      <p class="article-hero__excerpt">
+        월간 코파일럿으로 발행되었던 기획 특집 {issues.length}개 호, {issues.reduce((acc, i) => acc + i.posts.length, 0)}편을
+        한곳에 보존해 두었습니다.
+      </p>
+    </div>
+  </section>
+
+  {issues.map((issue, idx) => (
+    <section class={`section ${idx % 2 === 1 ? 'section--subtle' : ''}`} id={`issue-${issue.key}`}>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">ISSUE · {issue.key}</p>
+            <h2 class="section-head__title">{issue.label}</h2>
+            <p class="section-head__desc">{issue.subtitle}</p>
+          </div>
+          <span class="badge badge--cobalt">수록 기사 {issue.posts.length}편</span>
+        </div>
+        <div class="card-grid-3">
+          {issue.posts.map((post) => (
+            <EditorialCard post={post} />
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+</BaseLayout>

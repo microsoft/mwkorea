@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllPosts, getAuthorDirectory } from '../lib/content';
+
+const allPosts = getAllPosts();
+const authors = getAuthorDirectory(allPosts);
+---
+
+<BaseLayout title="필진 소개 · ModernWork Korea" activeNav="authors" totalPosts={allPosts.length} canonicalPath="/authors/">
+  <section class="article-hero">
+    <div class="container article-hero__inner">
+      <p class="eyebrow">MW KOREA EXPERTS</p>
+      <h1 class="article-hero__title">ModernWork Korea 필진</h1>
+      <p class="article-hero__excerpt">
+        한국마이크로소프트 Modern Work 팀의 Technical Specialist, Cloud Solution Architect, CSAM 등
+        {authors.length}명의 전문가가 함께 만드는 웹진입니다.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div style="display: grid; gap: 20px;">
+        {authors.map((a) => {
+          const authoredPosts = allPosts.filter((p) => p.authorId === a.id).slice(0, 4);
+          return (
+            <div
+              id={`author-${encodeURIComponent(a.id)}`}
+              style="padding: 24px; border-radius: 18px; border: 1px solid var(--border-subtle); background: #fff; scroll-margin-top: 96px;"
+            >
+              <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 14px;">
+                <img
+                  src={a.avatar}
+                  alt={a.name}
+                  style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #eff6ff;"
+                />
+                <div style="flex: 1; min-width: 200px;">
+                  <div style="font-size: 20px; font-weight: 800; color: var(--ink-primary);">{a.name}</div>
+                  <div style="font-size: 14px; color: var(--ink-muted); margin-top: 2px;">{a.bio}</div>
+                  {a.links && a.links.length > 0 && (
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
+                      {a.links.map((lnk) => (
+                        <a
+                          href={lnk.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style="font-size: 12.5px; font-weight: 700; color: var(--accent-cobalt);"
+                        >
+                          {lnk.label} ↗
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <span class="badge badge--cobalt">아티클 {a.postCount || 0}편</span>
+              </div>
+
+              {authoredPosts.length > 0 && (
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; padding-top: 14px; border-top: 1px solid #f1f5f9;">
+                  {authoredPosts.map((p) => (
+                    <a
+                      href={p.url}
+                      style="padding: 12px 14px; border-radius: 10px; background: var(--bg-subtle); font-size: 14px;"
+                    >
+                      <div style="font-weight: 750; color: var(--ink-primary); line-height: 1.4;">{p.title}</div>
+                      <div style="font-size: 12px; color: var(--ink-muted); margin-top: 4px;">{p.dateStr}</div>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

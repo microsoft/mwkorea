@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllPosts, getWeeklyIssues, withBase, type WeeklyIssue } from '../../lib/content';
+
+const allPosts = getAllPosts();
+const weeklyIssues = getWeeklyIssues(allPosts);
+
+const byMonth = new Map<string, WeeklyIssue[]>();
+for (const w of weeklyIssues) {
+  const ym = `${w.year}년 ${w.startDate.getUTCMonth() + 1}월`;
+  if (!byMonth.has(ym)) byMonth.set(ym, []);
+  byMonth.get(ym)!.push(w);
+}
+const monthGroups = Array.from(byMonth.entries());
+---
+
+<BaseLayout title="주차별 주간 코파일럿 · ModernWork Korea" activeNav="weekly" totalPosts={allPosts.length} canonicalPath="/weekly/">
+  <section class="article-hero">
+    <div class="container article-hero__inner">
+      <p class="eyebrow">WEEKLY COPILOT ARCHIVE · {weeklyIssues.length} EDITIONS</p>
+      <h1 class="article-hero__title">주차별 주간 코파일럿 전체 호</h1>
+      <p class="article-hero__excerpt">
+        블로그에 글이 등록되는 날짜 기준으로 매주 한 권의 주간 매거진이 자동 편성됩니다.
+        원하는 주차를 선택하면 그 주의 커버 스토리와 전체 업데이트를 펼쳐볼 수 있습니다.
+      </p>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;">
+        <a href={weeklyIssues[0]?.url || withBase('/')} class="week-nav-btn week-nav-btn--primary">
+          최신호 바로가기 ({weeklyIssues[0]?.title}) →
+        </a>
+        <a href={withBase('/monthly/')} class="week-nav-btn">기존 월간 코파일럿 특집 보기</a>
+      </div>
+    </div>
+  </section>
+
+  {monthGroups.map(([monthLabel, weeks], idx) => (
+    <section class={`section ${idx % 2 === 1 ? 'section--subtle' : ''}`}>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">MONTHLY GROUP</p>
+            <h2 class="section-head__title">{monthLabel}</h2>
+          </div>
+          <span class="badge badge--cobalt">
+            {weeks.length}개 주차 · 총 {weeks.reduce((s, w) => s + w.posts.length, 0)}편
+          </span>
+        </div>
+
+        <div class="week-shelf">
+          {weeks.map((w) => (
+            <a href={w.url} class="week-card">
+              <div class="week-card__top">
+                <span class="week-card__vol">{w.key}</span>
+                <span class="week-card__count">{w.posts.length}편</span>
+              </div>
+              <h3 class="week-card__title">{w.title}</h3>
+              <p class="week-card__range">{w.dateRange}</p>
+              <ul class="week-card__headlines">
+                <li>{w.cover.title}</li>
+                {w.picks.slice(0, 2).map((p) => (
+                  <li>{p.title}</li>
+                ))}
+              </ul>
+              <div class="week-card__foot">이 주 매거진 펼치기 →</div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+</BaseLayout>
