@@ -43,7 +43,7 @@ const tags = Array.from(tagMap.entries())
           </div>
           <div class="briefing-stream" style="background: #fff;">
             {list.slice(0, 12).map((p) => (
-              <a href={p.url} class="briefing-row">
+              <a href={p.url} target="_blank" rel="noopener noreferrer" class="briefing-row">
                 <div class="briefing-row__meta">
                   <span>{p.dateStr}</span>
                   <span>· {p.author.name}</span>

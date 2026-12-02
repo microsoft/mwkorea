@@ -609,6 +609,15 @@ export function renderMarkdownHtml(
     return `<h${depth}${attrs} id="${id}">${inner}</h${depth}>`;
   });
 
+  // Open links inside post content in a new tab (except in-page #anchor links and mailto:)
+  html = html.replace(/<a\s+([^>]*href=["'](?!#|mailto:)([^"']+)["'][^>]*)>/gi, (match, attrs) => {
+    if (/\btarget=/i.test(attrs)) return match;
+    const hasRel = /\brel=/i.test(attrs);
+    return hasRel
+      ? `<a ${attrs} target="_blank">`
+      : `<a ${attrs} target="_blank" rel="noopener noreferrer">`;
+  });
+
   return { html, headings };
 }
 

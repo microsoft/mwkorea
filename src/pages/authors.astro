@@ -60,6 +60,8 @@ const authors = getAuthorDirectory(allPosts);
                   {authoredPosts.map((p) => (
                     <a
                       href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       style="padding: 12px 14px; border-radius: 10px; background: var(--bg-subtle); font-size: 14px;"
                     >
                       <div style="font-weight: 750; color: var(--ink-primary); line-height: 1.4;">{p.title}</div>
