@@ -100,6 +100,7 @@ export default defineConfig({
   site: SITE_URL,
   base: SITE_BASE,
   output: 'static',
+  compressHTML: true,
   trailingSlash: 'ignore',
   integrations: [legacyStaticIntegration()],
   vite: {

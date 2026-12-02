@@ -45,10 +45,10 @@ HTML 코드를 수정하지 않고 [`_data/portal.yml`](./_data/portal.yml) 파�
 
 ## 4. 로컬 미리보기 실행
 
-Node.js 20+ 환경에서:
+Node.js 22.23.4 이상, npm 9.6.5 이상 환경에서:
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
