@@ -248,7 +248,7 @@ const canonicalUrl = canonicalPath ? `${SITE_URL}${withBase(canonicalPath)}` : `
           resultsEl.innerHTML = matched
             .map(
               (m) => `
-              <a class="search-result-item" href="${m.u}" target="_blank" rel="noopener noreferrer">
+              <a class="search-result-item" href="${m.u}">
                 <div class="search-result-item__title">${m.t}</div>
                 <div class="search-result-item__meta">${m.c} · ${m.a} · ${m.d}</div>
               </a>`

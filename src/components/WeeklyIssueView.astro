@@ -61,7 +61,7 @@ const allTopicLabels = ['전체', ...issue.topicCounts.map((t) => t.label)];
 <section class="hero-section">
   <div class="container">
     <div class="hero-grid">
-      <a href={issue.cover.url} target="_blank" rel="noopener noreferrer" class="hero-lead">
+      <a href={issue.cover.url} class="hero-lead">
         <div class="hero-lead__media">
           {issue.cover.thumbnail ? (
             <img src={issue.cover.thumbnail} alt={issue.cover.title} />
@@ -103,7 +103,7 @@ const allTopicLabels = ['전체', ...issue.topicCounts.map((t) => t.label)];
               ? pick.title.split('|')[0].trim()
               : pick.tags[0] || b.label;
             return (
-              <a href={pick.url} target="_blank" rel="noopener noreferrer" class="hero-pick">
+              <a href={pick.url} class="hero-pick">
                 <div class="hero-pick__content">
                   <div class="hero-pick__top">
                     <span class={`badge badge--${b.tone}`}>{b.label}</span>
@@ -180,7 +180,7 @@ const allTopicLabels = ['전체', ...issue.topicCounts.map((t) => t.label)];
           {streamPosts.map((p) => {
             const b = getTopicBadge(p);
             return (
-              <a href={p.url} target="_blank" rel="noopener noreferrer" class="briefing-row" data-item-topic={b.label}>
+              <a href={p.url} class="briefing-row" data-item-topic={b.label}>
                 <div class="briefing-row__meta">
                   <span class={`badge badge--${b.tone}`}>{b.label}</span>
                   <span>{p.dateStr}</span>

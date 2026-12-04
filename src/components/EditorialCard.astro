@@ -19,7 +19,7 @@ const kickerTitle = post.title.includes('|')
   : post.tags[0] || badge.label;
 ---
 
-<a href={post.url} target="_blank" rel="noopener noreferrer" class="ed-card">
+<a href={post.url} class="ed-card">
   {post.thumbnail ? (
     <div class="ed-card__thumb">
       <img src={post.thumbnail} alt={post.title} decoding="async" />

@@ -107,7 +107,7 @@ const compactPosts = allPosts.map((p) => {
       listEl.innerHTML = slice
         .map(
           (p) => `
-        <a href="${p.url}" target="_blank" rel="noopener noreferrer" style="display: block; padding: 18px 22px; border-radius: 14px; border: 1px solid var(--border-subtle); background: #fff; transition: border-color 0.15s;">
+        <a href="${p.url}" style="display: block; padding: 18px 22px; border-radius: 14px; border: 1px solid var(--border-subtle); background: #fff; transition: border-color 0.15s;">
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-size: 12.5px; color: var(--ink-muted);">
             <span class="badge badge--${p.tone}">${p.topic}</span>
             <span>${p.date}</span>
