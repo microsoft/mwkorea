@@ -1,6 +1,7 @@
 ---
 title: "매번 같은 설명은 그만: Copilot Workspaces에도 메모리가 들어옵니다"
 date: 2026-12-09T00:00:00 KST
+permalink: /copilot/CopilotWorkspacesMemoryUpdateDec2026/
 categories:
   - Copilot
 tags:
