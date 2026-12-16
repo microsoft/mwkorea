@@ -60,7 +60,7 @@ groups:
         tone: indigo
         icon: 🚀
         owner: 최치원 TS
-        description: New Copilot Studio(CLI Agent) 기술 업데이트, CAT 블로그 번역, 핸즈온 워크샵까지 한곳에서 다루는 자매 블로그.
+        description: New Copilot Studio(CLI Agent) 기술 업데이트, CAT 블로그 번역, 핸즈온 워크샵까지 한곳에서 다루는 기술 블로그.
         url: https://chichoi1991.github.io/Agent_Blog/
       - name: Azure 기술 블로그
         badge: 패밀리 사이트
