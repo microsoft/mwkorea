@@ -126,11 +126,20 @@ export interface PortalGroup {
   items: PortalItem[];
 }
 
+export interface FamilySite {
+  name: string;
+  owner?: string;
+  badge?: string;
+  description?: string;
+  url: string;
+}
+
 const ROOT_DIR = process.cwd();
 const POSTS_DIR = path.join(ROOT_DIR, '_posts');
 const PAGES_DIR = path.join(ROOT_DIR, '_pages');
 const AUTHORS_FILE = path.join(ROOT_DIR, '_data/authors.yml');
 const PORTAL_FILE = path.join(ROOT_DIR, '_data/portal.yml');
+const FAMILY_SITES_FILE = path.join(ROOT_DIR, '_data/family_sites.yml');
 
 export const SITE_URL = (process.env.SITE_URL || 'https://microsoft.github.io').replace(/\/+$/, '');
 export const SITE_BASE = (process.env.SITE_BASE ?? '/mwkorea').replace(/\/+$/, '');
@@ -169,6 +178,7 @@ let cachedAuthors: Record<string, Author> | null = null;
 let cachedPosts: Post[] | null = null;
 let cachedWeeklyIssues: WeeklyIssue[] | null = null;
 let cachedPortalGroups: PortalGroup[] | null = null;
+let cachedFamilySites: FamilySite[] | null = null;
 let cachedStaticPages: StaticPage[] | null = null;
 
 function walkMarkdownFiles(dir: string): string[] {
@@ -833,4 +843,13 @@ export function getPortalGroups(): PortalGroup[] {
     })),
   }));
   return cachedPortalGroups;
+}
+
+export function getFamilySites(): FamilySite[] {
+  if (cachedFamilySites) return cachedFamilySites;
+  if (!fs.existsSync(FAMILY_SITES_FILE)) return [];
+  const raw = fs.readFileSync(FAMILY_SITES_FILE, 'utf-8').replace(/^\uFEFF/, '');
+  const parsed = (yaml.load(raw) as { sites?: FamilySite[] }) || {};
+  cachedFamilySites = Array.isArray(parsed.sites) ? parsed.sites.filter((s) => s && s.name && s.url) : [];
+  return cachedFamilySites;
 }

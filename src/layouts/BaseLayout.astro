@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE_URL, withBase } from '../lib/content';
+import { getFamilySites, SITE_URL, withBase } from '../lib/content';
 
 interface Props {
   title?: string;
@@ -22,6 +22,7 @@ const {
   totalPosts = 958,
 } = Astro.props;
 
+const familySites = getFamilySites();
 const searchIndexUrl = withBase('/search-index.json');
 const defaultOg = `${SITE_URL}${withBase('/assets/images/header/Microsoft365-Copilot-KeyArt-Productivity-6K-01.png')}`;
 const resolvedOg = ogImage
@@ -98,8 +99,54 @@ const canonicalUrl = canonicalPath ? `${SITE_URL}${withBase(canonicalPath)}` : `
         </nav>
 
         <div class="header-actions">
+          {familySites.length > 0 && (
+            <div class="family-dropdown" id="family-dropdown">
+              <button
+                type="button"
+                class="family-trigger"
+                id="family-trigger"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="family-menu"
+              >
+                <span>패밀리 사이트</span>
+                <svg class="family-trigger__chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="family-menu" id="family-menu" role="menu" aria-label="패밀리 사이트 목록">
+                <div class="family-menu__head">
+                  <span>MW Korea 패밀리 사이트</span>
+                  <span class="family-menu__count">{familySites.length}</span>
+                </div>
+                <div class="family-menu__list">
+                  {familySites.map((site) => (
+                    <a
+                      class="family-menu__item"
+                      href={site.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      role="menuitem"
+                    >
+                      <div class="family-menu__top">
+                        <span class="family-menu__name">{site.name}</span>
+                        {site.badge && <span class="family-menu__badge">{site.badge}</span>}
+                        <span class="family-menu__ext" aria-hidden="true">↗</span>
+                      </div>
+                      {site.description && <p class="family-menu__desc">{site.description}</p>}
+                      {site.owner && <span class="family-menu__owner">{site.owner}</span>}
+                    </a>
+                  ))}
+                </div>
+                <a class="family-menu__foot" href={withBase('/portal/')}>
+                  팀 포털 · 채널 전체 보기 →
+                </a>
+              </div>
+            </div>
+          )}
+
           <button type="button" class="search-trigger" id="open-search" aria-label="검색 열기">
-            <span>🔍 {totalPosts}편 검색</span>
+            <span class="search-trigger__label">🔍 {totalPosts}편 검색</span>
             <kbd>Ctrl K</kbd>
           </button>
         </div>
@@ -185,6 +232,27 @@ const canonicalUrl = canonicalPath ? `${SITE_URL}${withBase(canonicalPath)}` : `
 
     <script is:inline define:vars={{ searchIndexUrl }}>
       (function () {
+        const familyDropdown = document.getElementById('family-dropdown');
+        const familyTrigger = document.getElementById('family-trigger');
+
+        function setFamilyOpen(open) {
+          if (!familyDropdown || !familyTrigger) return;
+          familyDropdown.classList.toggle('is-open', open);
+          familyTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        familyTrigger?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = familyDropdown?.classList.contains('is-open');
+          setFamilyOpen(!isOpen);
+        });
+
+        document.addEventListener('click', (e) => {
+          if (familyDropdown && !familyDropdown.contains(e.target)) {
+            setFamilyOpen(false);
+          }
+        });
+
         const modal = document.getElementById('search-modal');
         const openBtn = document.getElementById('open-search');
         const closeBtn = document.getElementById('close-search');
@@ -200,6 +268,7 @@ const canonicalUrl = canonicalPath ? `${SITE_URL}${withBase(canonicalPath)}` : `
         }
 
         function openModal() {
+          setFamilyOpen(false);
           modal.classList.add('is-open');
           setTimeout(() => input.focus(), 20);
           loadIndex();
@@ -219,8 +288,13 @@ const canonicalUrl = canonicalPath ? `${SITE_URL}${withBase(canonicalPath)}` : `
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
             openModal();
-          } else if (e.key === 'Escape' && modal.classList.contains('is-open')) {
-            closeModal();
+          } else if (e.key === 'Escape') {
+            if (modal.classList.contains('is-open')) {
+              closeModal();
+            } else if (familyDropdown?.classList.contains('is-open')) {
+              setFamilyOpen(false);
+              familyTrigger?.focus();
+            }
           }
         });
 

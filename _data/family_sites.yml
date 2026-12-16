@@ -1,0 +1,14 @@
+# MW Korea 패밀리 사이트 — 상단 헤더 '패밀리 사이트' 드롭다운 메뉴를 이 파일에서 관리합니다.
+# 아래 sites 목록에 항목을 추가하고 커밋하면 모든 페이지 상단 드롭다운에 자동 반영됩니다.
+
+sites:
+  - name: Copilot Agentic Blog
+    owner: 최치원 TS
+    badge: 자매 블로그
+    description: New Copilot Studio(CLI Agent) 기술 업데이트 · CAT 블로그 번역 · 핸즈온 워크샵
+    url: https://chichoi1991.github.io/Agent_Blog/
+  - name: Azure 기술 블로그
+    owner: Microsoft Korea Azure 팀
+    badge: 자매 블로그
+    description: Microsoft Korea Azure 팀의 Foundry · AI · 클라우드 기술 블로그
+    url: https://microsoft.github.io/azurekorea/

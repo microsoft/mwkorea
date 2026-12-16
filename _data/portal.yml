@@ -55,6 +55,20 @@ groups:
     title: 글로벌 리소스 · 팀원 블로그
     description: 팀원 개인 기술 블로그, GitHub, 뉴스레터 등을 _data/portal.yml에 추가하면 자동 카드화됩니다.
     items:
+      - name: Copilot Agentic Blog
+        badge: 패밀리 사이트
+        tone: indigo
+        icon: 🚀
+        owner: 최치원 TS
+        description: New Copilot Studio(CLI Agent) 기술 업데이트, CAT 블로그 번역, 핸즈온 워크샵까지 한곳에서 다루는 자매 블로그.
+        url: https://chichoi1991.github.io/Agent_Blog/
+      - name: Azure 기술 블로그
+        badge: 패밀리 사이트
+        tone: cobalt
+        icon: ☁️
+        owner: Microsoft Korea Azure 팀
+        description: Microsoft Korea Azure 팀이 전하는 Microsoft Foundry, AI 에이전트, 클라우드 아키텍처 실전 기술 블로그.
+        url: https://microsoft.github.io/azurekorea/
       - name: Microsoft WorkLab (글로벌)
         badge: 글로벌 리서치
         tone: slate

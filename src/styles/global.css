@@ -205,7 +205,185 @@ img {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.family-dropdown {
+  position: relative;
+}
+
+.family-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.family-trigger:hover,
+.family-dropdown.is-open .family-trigger {
+  border-color: var(--accent-cobalt);
+  color: var(--accent-cobalt);
+  background: #eff6ff;
+}
+
+.family-trigger__chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+
+.family-dropdown.is-open .family-trigger__chevron {
+  transform: rotate(180deg);
+}
+
+.family-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  background: #fff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
+  padding: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+  z-index: 60;
+}
+
+.family-dropdown.is-open .family-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.family-menu__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 6px;
+}
+
+.family-menu__count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: var(--accent-cobalt);
+  font-size: 11px;
+}
+
+.family-menu__list {
+  display: grid;
+  gap: 4px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.family-menu__item {
+  display: block;
+  padding: 10px 11px;
+  border-radius: 11px;
+  transition: background 0.14s ease;
+}
+
+.family-menu__item:hover {
+  background: #eff6ff;
+}
+
+.family-menu__top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.family-menu__name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+}
+
+.family-menu__item:hover .family-menu__name {
+  color: var(--accent-cobalt);
+}
+
+.family-menu__badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e0e7ff;
+  color: #3730a3;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.family-menu__ext {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.family-menu__item:hover .family-menu__ext {
+  color: var(--accent-cobalt);
+}
+
+.family-menu__desc {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.family-menu__owner {
+  display: inline-block;
+  margin-top: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.family-menu__foot {
+  display: block;
+  margin-top: 6px;
+  padding: 9px 10px 7px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-cobalt);
+  text-align: center;
+  border-radius: 0 0 10px 10px;
+}
+
+.family-menu__foot:hover {
+  text-decoration: underline;
 }
 
 .search-trigger {
@@ -1767,6 +1945,19 @@ img {
 }
 
 /* ── Responsive ── */
+@media (max-width: 1120px) {
+  .site-header__inner {
+    gap: 12px;
+  }
+  .site-nav a {
+    padding: 8px 9px;
+    font-size: 13.5px;
+  }
+  .search-trigger kbd {
+    display: none;
+  }
+}
+
 @media (max-width: 1024px) {
   .hero-grid,
   .briefing-layout,
@@ -1797,6 +1988,15 @@ img {
   }
   .search-trigger kbd {
     display: none;
+  }
+  .family-trigger,
+  .search-trigger {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+  .family-menu {
+    right: -44px;
   }
   .card-grid-3,
   .card-grid-2,
